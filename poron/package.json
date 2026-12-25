@@ -1,0 +1,14 @@
+{
+  "name": "poron",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ポロンと きえた音の島",
+  "scripts": {
+    "build": "sh build.sh",
+    "test": "node tests/checks.cjs && node tests/play.cjs 1180 820 && node tests/play.cjs 1366 1024"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.180.0"
+  }
+}
