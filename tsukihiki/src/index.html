@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>月曳き</title>
+<meta name="claude:search" content="月曳き(つきひき)は、糸でつないだ月を空で引っぱり、月の下にできる海の丘を連れて歩く3Dオープンワールドのブラウザゲームです。水に浮かぶ、舟で波に乗る、くらげ帽で滑空する、月のかけらを7つ集める冒険ができます。夕暮れと夜の幻想的な海底世界。タブレットのタッチ操作、キーボード、マウス、ゲームパッドに対応。3D open world adventure game, moon and tide.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1236">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui" class="off">
+  <div id="tl"><canvas id="ph" width="120" height="120"></canvas><div><b id="phn">二日月</b><div id="hp"></div><div id="lf"><i></i><span>海の記憶 <b>0</b>%</span></div></div></div>
+  <div id="obj"><small></small><p></p><em></em></div>
+  <div id="tr"><span id="sh"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.7 6 6.6.7-5 4.4 1.5 6.5L12 16.7 6.2 20.1l1.5-6.5-5-4.4 6.6-.7z"/></svg><b>0</b></span><button id="bmap" aria-label="地図"><svg viewBox="0 0 24 24"><path d="M3 6l6-2.5 6 2.5 6-2.5v14.5l-6 2.5-6-2.5-6 2.5zM9 3.5v14.5M15 6v14.5"/></svg></button><button id="bmenu" aria-label="メニュー"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div id="marks"></div>
+  <div id="tip"></div>
+  <div id="toast"></div>
+  <div id="race"></div>
+  <div id="act"></div>
+  <div id="boss"><span>ヒデリ</span><i></i><i></i><i></i></div>
+  <div id="stick"><i></i></div>
+  <div id="pad">
+    <button id="b-send" class="m"><svg viewBox="0 0 48 48"><path class="f" d="M30 9a10 10 0 1 0 9 14A9 9 0 0 1 30 9z"/><path d="M9 39c3-9 7-14 13-17M9 39l1-8M9 39l8-2"/></svg><span>とばす</span></button>
+    <button id="b-call" class="m"><svg viewBox="0 0 48 48"><path class="f" d="M29 6a9 9 0 1 0 8 13A8 8 0 0 1 29 6z"/><path d="M24 26c-2 5 3 7 0 12M17 34l7 7 7-7"/></svg><span>よぶ</span></button>
+    <button id="b-boat"><svg viewBox="0 0 48 48"><path class="f" d="M6 28l10 11h17l10-11-9 2-10-17-9 17z"/></svg><span>舟</span></button>
+    <button id="b-dive"><svg viewBox="0 0 48 48"><path d="M8 14c4-3 7-3 11 0s7 3 11 0 7-3 11 0M24 20v18M16 31l8 8 8-8"/></svg><span>もぐる</span></button>
+    <button id="b-jump" class="big"><svg viewBox="0 0 48 48"><path class="f" d="M8 23C9 12 16 7 24 7s15 5 16 16c-3 2-5 2-8 0-3 2-5 2-8 0-3 2-5 2-8 0-3 2-5 2-8 0z"/><path d="M15 28c-1 5 2 6 0 12M24 28c-1 6 2 7 0 14M33 28c-1 5 2 6 0 12"/></svg><span>ジャンプ</span></button>
+  </div>
+  <div id="keys"></div>
+</div>
+<div id="place"><h2></h2><p></p></div>
+<div id="card"><canvas width="360" height="360"></canvas><h2></h2><p></p><small></small></div>
+<div id="sub"></div>
+<div id="talk"><b></b><p></p><i></i></div>
+<div id="hold"><button><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle id="hr" cx="50" cy="50" r="45"/></svg><span>糸を<br>はなす</span></button><p>長くおして、手をはなす</p></div>
+<div id="title" class="on">
+  <div class="logo"><h1><span>月</span><span>曳</span><span>き</span></h1><p class="yomi">つきひき</p><p class="cp">月に糸をむすんで、海を連れてあるく。</p></div>
+  <div class="btns"><button id="go">はじめる</button><button id="cont">つづきから</button><p id="load">海の底を ほっています…</p></div>
+  <p class="how"></p>
+</div>
+<div id="map" class="sheet"><div class="in"><header><h3>潮の地図</h3><button class="x">とじる</button></header><div class="mw"><canvas id="mc" width="768" height="768"></canvas><div id="mi"></div></div><p class="hint">灯した潮灯(しおび)をえらぶと、そこへ渡れます</p></div></div>
+<div id="menu" class="sheet"><div class="in"><header><h3>ひとやすみ</h3><button class="x">とじる</button></header><div class="mb"></div></div></div>
+<div id="cred"></div>
+<div id="err"></div>
+<script>/*JS*/</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "tsukihiki",
+  "private": true,
+  "version": "1.0.0",
+  "description": "月曳き — 月を糸で引いて、海を連れて歩く3Dオープンワールド",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/kaisei-decol": "^6.0.0",
+    "@fontsource/zen-maru-gothic": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "subset-font": "^2.10.0",
+    "three": "^0.188.0"
+  }
+}
