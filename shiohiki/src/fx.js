@@ -2,7 +2,7 @@ import { THREE, U, Q, V3, withU } from './core.js'; import { COMMON } from './gl
 const N = Q.parts;
 export class FX {
   constructor(ws, water) {
-    this.u = withU({ uDepth: water.u.uDepth, uRes: water.u.uRes, uIVP: water.u.uIVP, uScene: water.u.uScene }); this.ws = ws; this.water = water; this.i = 0; this.P = []; for (let i = 0; i < N; i++) this.P.push({ l: 0, m: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, d: 0, s: 1, e: 0, r: 1, gg: 1, b: 1, a: 1, t: 0, fl: null });
+    this.u = withU({ uDepth: water.u.uDepth, uRes: water.u.uRes, uIVP: water.u.uIVP, uScene: water.u.uScene }); this.ws = ws; this.i = 0; this.P = []; for (let i = 0; i < N; i++) this.P.push({ l: 0, m: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, g: 0, d: 0, s: 1, e: 0, r: 1, gg: 1, b: 1, a: 1, t: 0, fl: null });
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); this.a = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); this.c = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); this.v = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); for (const [k, b] of [['ip', this.a], ['ic', this.c], ['iv', this.v]]) { b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, b); } this.geo = g;
     const DEP = `uniform sampler2D uDepth;uniform vec2 uRes;uniform mat4 uIVP;vec3 wpos(vec2 uv){float z=texture(uDepth,uv).r;vec4 p=uIVP*vec4(vec3(uv,z)*2.-1.,1.);return p.xyz/p.w;}`;
     const blend = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
@@ -12,6 +12,7 @@ export class FX {
       else if(t<1.5){a=smoothstep(1.,.2,r);add=1.;}
       else if(t<2.5){a=smoothstep(1.,.75,r)*(.25+.75*smoothstep(.4,1.,r));col*=(uSunCol*.2+uAmbSky*.7);col+=vec3(.2)*smoothstep(.35,.0,length(q-vec2(-.3,.4)));}
       else if(t<3.5){a=smoothstep(1.,.92,r)*smoothstep(.55,.92,r);add=.7;}
+      else if(t>4.5){a=pow(1.-r,2.2)+.6*smoothstep(.22,.1,r);add=1.;}
       else {float n=texture(uNoise,q*.2+c.a).r;a=smoothstep(.8,.5,r+(n-.5));col*=(uSunCol*.15+uAmbSky*.4);}
       a*=c.a*f;O=vec4(col*a,a*(1.-add));}` })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 20; ws.add(this.mesh);
     // 地形に沿う円 (予兆・探知)

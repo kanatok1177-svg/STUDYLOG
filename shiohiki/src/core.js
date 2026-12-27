@@ -11,7 +11,7 @@ export const QUAL = {
   high: { px: 1200, tex: 1024, sh: 2048, seg: 48, lodK: 1.2, grass: 240, grassR: 4, dome: 1536, domeSteps: 44, ssao: 1, ssr: 1, msaa: 4, treeD: 900, parts: 1600 },
 };
 let store = {}; try { store = JSON.parse(localStorage.getItem('ebb.cfg') || '{}'); } catch { }
-export const CFG = Object.assign({ q: isTouch ? 'mid' : 'high', sens: 1, vol: .8, mus: .7, inv: 0, shake: 1, auto: 1, lefty: 0, big: 0 }, store); if (DBG('q')) CFG.q = DBG('q');
+export const CFG = Object.assign({ q: isTouch ? 'mid' : 'high', sens: 1, vol: .8, mus: .7, inv: 0, shake: 1, auto: 1, lefty: 0, big: 0, dyn: 1 }, store); if (DBG('q')) CFG.q = DBG('q');
 export const saveCfg = () => { try { localStorage.setItem('ebb.cfg', JSON.stringify(CFG)); } catch { } };
 export const Q = QUAL[CFG.q] || QUAL.mid;
 // ---- アセット ----
