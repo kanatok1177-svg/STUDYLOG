@@ -26,7 +26,7 @@ void main(){vec2 uv=vUv;vec3 d=domeDir(uv);vec3 col=atmos(d,uSun,20.);if(uMoonI>
   // 上層の巻雲
   vec2 cp=d.xz/(d.y+.12)*.35+uWOff*.01;float ci=texture(uN3,vec3(cp*vec2(.55,1.9),.2)).r*texture(uN3,vec3(cp*.8+3.,.6)).r;ci=smoothstep(.22,.62,ci)*.34*smoothstep(.02,.25,d.y);col=mix(col,(day?trSun(vec3(0.,RG+8.,0.),uSun)*20.*(.05+.12*pow(max(mu,0.),8.)):vec3(.01))+up*.7,ci);
  }
- col=mix(col,vec3(.80,.92,1.03)*dot(col,vec3(.35,.45,.2))*.62,uStorm*.92);col=col*T+cl;if(d.y<0.)col*=mix(1.,.55,clamp(-d.y*5.,0.,1.));
+ col=mix(col,vec3(.80,.92,1.03)*dot(col,vec3(.35,.45,.2))*.62,uStorm*.92);col=col*T+cl;{float g=dot(col,vec3(.35,.45,.2)),n=texture(uN3,vec3(d.xz/max(d.y+.12,.1)*.21+uWOff*.05,.5).xzy).r*.6+texture(uN3,vec3(d.xz/max(d.y+.12,.1)*.57+uWOff*.09,.2).xzy).r*.4;col=mix(col,vec3(.93,.98,1.03)*g*mix(.55,1.5,smoothstep(.3,.75,n)),uStorm*.9);}if(d.y<0.)col*=mix(1.,.55,clamp(-d.y*5.,0.,1.));
  O=vec4(min(col,vec3(60.)),d.y<.012?1.:T);}`;
 const SKY = `
 uniform vec3 uSunDir,uMoonD,uTrue;uniform float uDomeMix,uNight,uTime,uMoonS;uniform sampler2D uDome,uDomeB,uNoise;in vec3 vD;layout(location=0) out vec4 O;

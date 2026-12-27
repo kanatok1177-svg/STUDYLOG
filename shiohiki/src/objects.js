@@ -25,7 +25,7 @@ ${SHF}${COMMON}${LIGHT}${TRI}
 varying vec3 vP;varying vec3 vN;varying vec3 vO;varying vec3 vON;varying vec4 vC;flat varying vec4 vM;varying float vSeed;uniform float uTS,uGlow,uDis,uStatic,uWetO;uniform vec3 uHit,uEm;
 void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float L=floor(vM.a*255.+.5);vec3 alb=pow(vC.rgb,vec3(2.2));float ro=vM.r,me=vM.g,em=vM.b;float ao=vC.a;
  float dn=0.;if(uDis>0.){dn=texture2D(uNoise,vO.xy*.7+vO.z*.5).r;if(dn<uDis*.9+.05)discard;}
- float s=L==2.?.30:L==1.?.16:L==3.?.45:L==4.?2.2:L==5.?1.1:L==6.?.55:L==7.?.5:L==8.?1.15:L==9.?1.6:.55;if(uTS>0.&&(L==8.||L==7.||L==1.))s*=1.;float h=0.;
+ float s=L==2.?.30:L==1.?.16:L==3.?.45:L==4.?2.2:L==5.?1.1:L==6.?.55:L==7.?.5:L==8.?1.15:L==9.?1.6:.55;if(uTS>0.&&(L==8.||L==7.||L==1.))s*=1.;if(uStatic>.5&&L==8.)s=.21;float h=0.;
  if(L>.5){vec3 q=vO;
 #ifndef USE_INSTANCING
   if(L==4.)q=vO;
@@ -41,14 +41,14 @@ void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float L=floor(vM.a*25
   float st=smoothstep(.40,.72,nz.r+(1.-ao)*.35);alb*=mix(1.,.62,st*.7);float drip=smoothstep(.5,.75,texture2D(uNoise,vec2((vP.x+vP.z)*.19,vP.y*.012)).g)*(1.-abs(up));alb*=1.-.4*drip;
   float low=smoothstep(303.,296.,vP.y);float dead=smoothstep(135.,110.,vP.y);float ms=smoothstep(.50,.74,nf.g+up*.16-.1+(1.-ao)*.3)*(1.-dead);vec3 mc=mix(vec3(.10,.13,.045),vec3(.17,.17,.09),low);if(me<.4&&L!=6.)alb=mix(alb,mc*(.6+h),ms*mix(.85,.42,low)*(1.-.6*uAsh*0.));
   // 藤壺と貝殻の付着(かつて海中だった所)
-  if(low>.01&&dead<.99&&L!=6.){vec3 q=vP*6.4;vec2 g=abs(vN.y)>.7?q.xz:abs(vN.x)>abs(vN.z)?q.zy:q.xy;vec2 i=floor(g),f=fract(g);vec2 o=.25+.5*h22(i);float r=.16+.2*h21(i+3.);float d=length(f-o);float cw=smoothstep(.50,.70,texture2D(uNoise,vP.xz*.06+vP.y*.045).g+.5*(texture2D(uNoise,g*.03).r-.5));float on=step(1.-cw*.8,h21(i+9.))*low*(1.-dead);float bz=smoothstep(r,r*.75,d)*on*(1.-smoothstep(9.,24.,length(uCam-vP)));alb=mix(alb,mix(alb,vec3(.42,.39,.34),.62)*(.55+.6*smoothstep(0.,r,d)),bz*.85);vec2 dd=(f-o)/max(d,.01)*bz*smoothstep(0.,r,d)*.8;N=normalize(N+(abs(vN.y)>.7?vec3(dd.x,0.,dd.y):abs(vN.x)>abs(vN.z)?vec3(0.,dd.y,dd.x):vec3(dd.x,dd.y,0.)));}
+  if(low>.01&&dead<.99&&L!=6.){vec3 q=vP*9.5;vec2 g=abs(vN.y)>.7?q.xz:abs(vN.x)>abs(vN.z)?q.zy:q.xy;vec2 i=floor(g),f=fract(g);vec2 o=.25+.5*h22(i);float d=length(f-o),an=atan(f.y-o.y,f.x-o.x);float r=(.13+.17*h21(i+3.))*(1.+.13*sin(an*7.+h21(i)*9.));float cr=smoothstep(r*.42,r*.28,d);float cw=smoothstep(.50,.70,texture2D(uNoise,vP.xz*.06+vP.y*.045).g+.5*(texture2D(uNoise,g*.03).r-.5));float on=step(1.-cw*.8,h21(i+9.))*low*(1.-dead);float bz=smoothstep(r,r*.75,d)*on*(1.-smoothstep(5.,15.,length(uCam-vP)));alb=mix(alb,mix(alb,vec3(.42,.39,.34),.62)*mix(.9+.15*sin(an*7.+h21(i)*9.),.22,cr),bz*.7);vec2 dd=(f-o)/max(d,.01)*bz*mix(.55,-.6,cr);N=normalize(N+(abs(vN.y)>.7?vec3(dd.x,0.,dd.y):abs(vN.x)>abs(vN.z)?vec3(0.,dd.y,dd.x):vec3(dd.x,dd.y,0.)));}
   alb*=mix(vec3(1.),vec3(.52,.48,.47),dead*step(L,2.5));
   if(L==6.){float dry=smoothstep(uSea-1.,uSea+25.,vP.y);alb=mix(alb,vec3(dot(alb,vec3(.33)))*vec3(1.5,1.42,1.28)+.12,dry*.72);}
   wt=wetness(vP,up);}
  else wt=max(uWetO,uRain*.5);
  alb*=mix(1.,.55,wt*(1.-me));ro=mix(ro,.22,wt*.8);
  float sh=sunShadow();vec3 c=shade(vP,N,V,alb,ro,me,ao,sh,0.);
- if(em>.02){vec3 ec=L==8.?vec3(3.2,.62,.09):vec3(1.);float cr=L==8.?pow(h,2.2)*(.55+.45*sin(uTime*2.2+vO.y*3.+vSeed*20.)):1.;vec3 e=L==8.?ec*cr*em*2.4:(vC.b>vC.r?vec3(.35,1.1,1.5)*4.:vec3(4.5,1.05,.16)*1.8)*em;c+=e*uGlow*uEm;}
+ if(em>.02){vec3 ec=L==8.?vec3(3.2,.62,.09):vec3(1.);float cr=L==8.?pow(h,2.2)*(.55+.45*sin(uTime*2.2+vO.y*3.+vSeed*20.)):1.;vec3 e=L==8.?ec*cr*em*2.4*(uStatic>.5?smoothstep(.42,.72,texture2D(uNoise,vec2(vP.x+vP.z,vP.y*.6)*.021).r)*1.8*smoothstep(16.,0.,vO.y):1.):(vC.b>vC.r?vec3(.35,1.1,1.5)*4.:vec3(4.5,1.05,.16)*1.8)*em;c+=e*uGlow*uEm;}
  if(uDis>0.)c+=vec3(5.,1.2,.2)*smoothstep(.09,0.,dn-uDis*.9-.05)*step(.02,uDis);
  c+=uHit*(.25+.75*pow(1.-max(dot(N,V),0.),2.));gl_FragColor=vec4(c,1.);}`;
 export function objMat(o = {}) { const m = new THREE.ShaderMaterial({ lights: true, vertexShader: VS, fragmentShader: FS, uniforms: litU({ uTS: { value: o.ts ?? 0 }, uGlow: { value: 1 }, uDis: { value: 0 }, uStatic: { value: o.static ? 1 : 0 }, uWetO: { value: 0 }, uHit: { value: V3() }, uEm: { value: V3(1, 1, 1) } }), side: o.double ? THREE.DoubleSide : THREE.FrontSide }); return m; }

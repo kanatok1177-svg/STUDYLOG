@@ -39,4 +39,4 @@ function boot(hot) {
   window.READY = 1; void isTouch;
 }
 const go = () => { try { const h = window.claude?.hot; if (h?.ready) h.ready(d => run(d ?? h.data ?? {})); else run(h?.data ?? {}); } catch { run({}); } }; let did = 0; const run = d => { if (did) return; did = 1; try { boot(d); } catch (e) { console.error(e); const l = $('#load'); if (l) l.innerHTML = '<p style="letter-spacing:.05em;text-align:center;line-height:2;padding:20px">この端末では描画を始められませんでした。<br>別のブラウザ（Safari / Chrome の最新版）でお試しください。</p>'; if (DBG('dev')) throw e; } };
-requestAnimationFrame(() => setTimeout(go, 30));
+requestAnimationFrame(() => setTimeout(go, 30)); setTimeout(() => run({}), 2500);
