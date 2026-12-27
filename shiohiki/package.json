@@ -1,0 +1,1 @@
+{"name":"shiohiki","private":true,"type":"module","scripts":{"terrain":"node tools/bake-terrain.mjs","models":"node tools/bake-models.mjs","build":"node tools/build.mjs"},"devDependencies":{"three":"0.180.0","esbuild":"0.25.10","meshoptimizer":"0.25.0","fflate":"0.8.2"}}

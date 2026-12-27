@@ -1,0 +1,6 @@
+import fs from 'fs'; import esbuild from 'esbuild';
+const dev = process.argv.includes('--dev'); const dir = {}, models = {}, parts = []; let o = 0; const put = (n, b) => { dir[n] = [o, b.length]; parts.push(b); o += b.length; };
+put('terrain', fs.readFileSync('baked/terrain.bin')); for (const f of fs.readdirSync('baked/m').filter(f => f.endsWith('.json')).sort()) { const n = f.slice(0, -5); models[n] = JSON.parse(fs.readFileSync('baked/m/' + f)); put('m/' + n, fs.readFileSync(`baked/m/${n}.bin`)); }
+const man = Buffer.from(JSON.stringify({ dir, models, terrain: JSON.parse(fs.readFileSync('baked/terrain.json')) })), len = Buffer.alloc(4); len.writeUInt32LE(man.length); const pack = Buffer.concat([len, man, ...parts]).toString('base64');
+const r = await esbuild.build({ entryPoints: ['src/main.js'], bundle: true, minify: !dev, format: 'iife', target: ['es2022', 'safari16'], write: false, legalComments: 'none', logLevel: 'warning', charset: 'utf8' }); const js = r.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+let h = fs.readFileSync('src/index.html', 'utf8'); h = h.replace('/*CSS*/', () => fs.readFileSync('src/style.css', 'utf8')).replace('/*PACK*/', () => pack).replace('/*JS*/', () => js); fs.writeFileSync('index.html', h); console.log('index.html', (h.length / 1e6).toFixed(2), 'MB  js', (js.length / 1e3 | 0) + 'KB');
