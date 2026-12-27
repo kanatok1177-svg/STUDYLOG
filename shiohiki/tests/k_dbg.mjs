@@ -1,0 +1,3 @@
+import { begin } from './lib.mjs'; export default async t => { await begin(t, { q: 'bell1', stage: 0, sea: 300, p: [-104, 1138], day: .40 });
+ await t.ev(() => { const P = EBB.G.pl; P.p.set(-125, 290, 1050); P.st = 'dive'; }); await t.run(.6); 
+ for (const [i, a, b] of [[1, 'vP=wp;', 'wp=vec3(xz.x,uCam.y,xz.y)+position*3.;vP=wp;'], [2, 'wp=vec3(xz.x,uCam.y,xz.y)+position*3.;', 'wp=uCam+vec3(q.x,q.y,-6.+q.z)+position;']]) { await t.ev(([a, b]) => { const m = EBB.life.fish.material; if (!m.vertexShader.includes(a)) console.log('nomatch'); m.vertexShader = m.vertexShader.replace(a, b); m.needsUpdate = true; }, [a, b]); await t.shot('k_' + i); } };

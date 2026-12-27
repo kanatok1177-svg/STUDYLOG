@@ -61,10 +61,12 @@ void main(){vec2 uv=gl_FragCoord.xy/uRes;float zs=texture(uDepth,uv).r;if(zs<gl_
  // 泡
  vec4 fa=texture(uNoise,vQ*.11+s*.05+uTime*.004),fb=texture(uNoise,vQ*.037-uTime*.003);float ft=fa.a*.75+.35*fb.a;float foam=0.;
 #ifndef POOL
- float bd=uSea-terrH(vQ);float sh=smoothstep(4.5,0.,bd)*step(-2.,bd);float ph=bd*1.5+uTime*.75+fb.r*5.;float ln=pow(max(0.,sin(ph)),7.)*smoothstep(5.,.4,bd)*(.45+.8*fb.g);foam+=ln*1.1*sh+smoothstep(1.1,0.,vd)*.75*smoothstep(8.,2.,bd);
+ float bd=uSea-terrH(vQ);vec2 gs=vec2(terrH(vQ+vec2(4.,0.)),terrH(vQ+vec2(0.,4.)))-uSea+bd;float stp=smoothstep(.02,.16,length(gs)*.25);float sh=smoothstep(4.5,0.,bd)*step(-2.,bd);float ph=bd*1.5+uTime*.75+fb.r*5.;float ln=pow(max(0.,sin(ph)),7.)*smoothstep(5.,.4,bd)*(.45+.8*fb.g)*(.25+.75*stp);foam+=ln*1.1*sh+smoothstep(1.1,0.,vd)*.75*smoothstep(8.,2.,bd)*stp;
  foam+=smoothstep(.34,.95,vC/(.45+.35*uAmp))*uAmp*.9*(.3+fb.a)+max(0.,uAmp-1.2)*.22*fb.a;
+#else
+ float stp=.6;
 #endif
- foam+=smoothstep(.30,.0,vd)*.55+wk;foam=clamp(foam,0.,1.3)*smoothstep(.18+.5*(1.-min(foam,1.)),.95,ft+foam*.38);foam=min(foam,1.)*(1.-smoothstep(500.,1600.,D)*.7);
+ foam+=smoothstep(.30,.0,vd)*.55*stp+wk;foam=clamp(foam,0.,1.3)*smoothstep(.18+.5*(1.-min(foam,1.)),.95,ft+foam*.38);foam=min(foam,1.)*(1.-smoothstep(500.,1600.,D)*.7);
  vec3 fc=vec3(.86,.9,.9)*(uSunCol*vis*max(dot(N,uSunDir)*.6+.3*max(uSunDir.y,0.),0.)/PI+uAmbSky*.55);c=mix(c,fc,foam*.9);
  for(int i=0;i<4;i++){vec3 L=uPL[i].xyz-vW;float d2=dot(L,L),r=uPL[i].w;if(r<=0.||d2>r*r)continue;float dd=sqrt(d2);vec3 h=normalize(V+L/dd);float hn=max(dot(N,h),0.);c+=uPLc[i]*pow(1.-d2/(r*r),2.)/(d2+1.)*(pow(hn,160.)*3.+.05*vec3(.2,.7,.7));}
  O=vec4(applyFog(c,vW),1.);}`;

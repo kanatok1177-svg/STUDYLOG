@@ -26,7 +26,7 @@ void main(){vec2 uv=vUv;vec3 d=domeDir(uv);vec3 col=atmos(d,uSun,20.);if(uMoonI>
   // 上層の巻雲
   vec2 cp=d.xz/(d.y+.12)*.35+uWOff*.01;float ci=texture(uN3,vec3(cp*vec2(.55,1.9),.2)).r*texture(uN3,vec3(cp*.8+3.,.6)).r;ci=smoothstep(.22,.62,ci)*.34*smoothstep(.02,.25,d.y);col=mix(col,(day?trSun(vec3(0.,RG+8.,0.),uSun)*20.*(.05+.12*pow(max(mu,0.),8.)):vec3(.01))+up*.7,ci);
  }
- col=col*T+cl;if(d.y<0.)col*=mix(1.,.55,clamp(-d.y*5.,0.,1.));
+ col=mix(col,vec3(.80,.92,1.03)*dot(col,vec3(.35,.45,.2))*.62,uStorm*.92);col=col*T+cl;if(d.y<0.)col*=mix(1.,.55,clamp(-d.y*5.,0.,1.));
  O=vec4(min(col,vec3(60.)),d.y<.012?1.:T);}`;
 const SKY = `
 uniform vec3 uSunDir,uMoonD,uTrue;uniform float uDomeMix,uNight,uTime,uMoonS;uniform sampler2D uDome,uDomeB,uNoise;in vec3 vD;layout(location=0) out vec4 O;
@@ -34,7 +34,7 @@ uniform vec3 uSunDir,uMoonD,uTrue;uniform float uDomeMix,uNight,uTime,uMoonS;uni
 ${HASH}
 vec2 domeUV(vec3 d){float y=d.y;float v=y>0.?.15+.85*sqrt(y):.15+y*.75;return vec2(atan(d.z,d.x)/(2.*PI)+.5,clamp(v,.01,.995));}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
-void main(){vec3 d=normalize(vD);vec2 u=domeUV(d);vec4 c=mix(textureLod(uDome,u,0.),textureLod(uDomeB,u,0.),uDomeMix);vec3 col=c.rgb;float T=c.a;
+void main(){vec3 d=normalize(vD);vec2 u=domeUV(vec3(d.x,max(d.y,.0012),d.z));vec4 c=mix(textureLod(uDome,u,0.),textureLod(uDomeB,u,0.),uDomeMix);vec3 col=c.rgb;float T=c.a;
  float mu=dot(d,uTrue);float ang=acos(clamp(mu,-1.,1.));float sd=smoothstep(.0062,.0050,ang);vec3 sc=vec3(1.,.55+.4*smoothstep(0.,.3,uTrue.y),.25+.6*smoothstep(0.,.4,uTrue.y));col+=T*sc*(sd*70.*smoothstep(-.03,.01,d.y)+.35*exp(-ang*26.)*smoothstep(-.1,.05,uTrue.y));
  // 星
  if(uNight>.01&&d.y>-.02){float ca=cos(uTime*.003),sa=sin(uTime*.003);vec3 q=vec3(d.x*ca-d.z*sa,d.y,d.x*sa+d.z*ca);float mw=exp(-pow(abs(dot(q,normalize(vec3(.5,.35,-.8))))*3.2,2.));for(int k=0;k<2;k++){float s=k==0?90.:190.;vec3 g=q*s,i=floor(g);float h=h31(i+float(k)*7.);vec3 f=fract(g)-.5-(vec3(h31(i+1.),h31(i+2.),h31(i+3.))-.5)*.6;float th=k==0?.985:.955-.05*mw;float b=smoothstep(th,1.,h);col+=T*uNight*b*exp(-dot(f,f)*(k==0?60.:46.))*mix(vec3(1.,.8,.6),vec3(.7,.85,1.2),h31(i+5.))*(k==0?2.2:.7)*(.75+.25*sin(uTime*3.+h*90.))*smoothstep(0.,.2,d.y);}float n=texture(uNoise,q.xz*.6+q.y*.4).r*texture(uNoise,q.xy*1.3).g;col+=T*uNight*mw*vec3(.030,.034,.050)*(.3+n*2.)*smoothstep(0.,.25,d.y);}

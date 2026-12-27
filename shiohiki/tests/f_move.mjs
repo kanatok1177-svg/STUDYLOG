@@ -1,0 +1,7 @@
+import { begin, log } from './lib.mjs'; export default async t => { await begin(t, { q: 'crab', stage: 1, sea: 245, lamps: ['home', 'wake', 'shipyard'], p: [-104, 1138] });
+ await t.ev(() => EBB.press('f')); await t.run(3); await log(t, 'walk'); await t.ev(() => EBB.release('f'));
+ // 潜る
+ await t.ev(() => { const P = EBB.G.pl; let a = 0; for (let r = 60; r < 900; r += 10) { const x = -104 + r, z = 1000 - r * .3; if (EBB.height(x, z) < 225) { P.p.set(x, 246, z); break; } } }); await t.run(2); await log(t, 'swim'); await t.shot('m_swim'); await t.ev(() => EBB.press('dive')); await t.run(4); await log(t, 'dive'); await t.shot('m_dive'); await t.ev(() => EBB.release('dive')); await t.ev(() => EBB.press('jump')); await t.run(4); await t.ev(() => EBB.release('jump')); await log(t, 'surf'); 
+ await t.ev(() => EBB.press('boat')); await t.run(.1); await t.ev(() => EBB.release('boat')); await t.run(3); await log(t, 'boat'); await t.ev(() => EBB.press('f')); await t.run(5); await t.shot('m_boat'); await log(t, 'sail'); await t.ev(() => EBB.release('f')); 
+ await t.ev(() => { EBB.G.pl.leaveBoat(); const P = EBB.G.pl, b = EBB.G.game.bells[0]; P.p.set(b.x + 30, b.gy + 30, b.z + 40); P.v.set(0, 0, 0); P.st = 'air'; }); await t.run(.3); for (let i = 0; i < 2; i++) { await t.ev(() => EBB.press('jump')); await t.run(.2); await t.ev(() => EBB.release('jump')); await t.run(.2); } await t.ev(() => EBB.press('f')); await t.run(1.5); await log(t, 'glide'); await t.shot('m_glide'); await t.ev(() => EBB.release('f')); await t.run(6);
+ };

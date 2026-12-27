@@ -1,0 +1,3 @@
+import { begin, log } from './lib.mjs'; export default async t => { await begin(t, { q: 'crab', stage: 1, sea: 245, lamps: ['home', 'wake', 'shipyard'], p: [30, 1328] });
+ await t.ev(() => { EBB.G.game.warp(EBB.LAMPS.find(l => l.id === 'home')); }); await t.run(3); await log(t, 'warp'); await t.ev(() => { EBB.G.save.wp = [-60, 1190]; EBB.G.game.autoWalk(); }); await t.run(9); await log(t, 'auto'); await t.ev(() => { EBB.G.pl.iv = 0; EBB.G.pl.hurt(9999, EBB.V3(0, 0, 0), {}); }); await t.run(6); await log(t, 'died');
+ const r = await t.ev(() => { const G = EBB.G, c = G.game.code(); G.save.pearls = 1; const ok = G.game.fromCode(c); return [c.length, ok, G.save.pearls, G.game.fromCode('zzz')]; }); console.log('code', JSON.stringify(r)); };
