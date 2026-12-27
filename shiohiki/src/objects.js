@@ -22,7 +22,7 @@ void main(){vec3 transformed=position;vec3 objectNormal=normal;
 const FS = `
 precision highp float;precision highp int;precision highp sampler2DArray;
 ${SHF}${COMMON}${LIGHT}${TRI}
-varying vec3 vP;varying vec3 vN;varying vec3 vO;varying vec3 vON;varying vec4 vC;flat varying vec4 vM;varying float vSeed;uniform float uTS,uGlow,uDis,uStatic,uWetO;uniform vec3 uHit,uEm;
+varying vec3 vP;varying vec3 vN;varying vec3 vO;varying vec3 vON;varying vec4 vC;flat varying vec4 vM;varying float vSeed;uniform float uTS,uGlow,uDis,uStatic,uWetO;uniform vec3 uHit,uEm,uDisC;
 void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float L=floor(vM.a*255.+.5);vec3 alb=pow(vC.rgb,vec3(2.2));float ro=vM.r,me=vM.g,em=vM.b;float ao=vC.a;
  float dn=0.;if(uDis>0.){dn=texture2D(uNoise,vO.xy*.7+vO.z*.5).r;if(dn<uDis*.9+.05)discard;}
  float s=L==2.?.30:L==1.?.16:L==3.?.45:L==4.?2.2:L==5.?1.1:L==6.?.55:L==7.?.5:L==8.?1.15:L==9.?1.6:.55;if(uTS>0.&&(L==8.||L==7.||L==1.))s*=1.;if(uStatic>.5&&L==8.)s=.21;float h=0.;
@@ -49,9 +49,9 @@ void main(){vec3 N=normalize(vN);vec3 V=normalize(uCam-vP);float L=floor(vM.a*25
  alb*=mix(1.,.55,wt*(1.-me));ro=mix(ro,.22,wt*.8);
  float sh=sunShadow();vec3 c=shade(vP,N,V,alb,ro,me,ao,sh,0.);
  if(em>.02){vec3 ec=L==8.?vec3(3.2,.62,.09):vec3(1.);float cr=L==8.?pow(h,2.2)*(.55+.45*sin(uTime*2.2+vO.y*3.+vSeed*20.)):1.;vec3 e=L==8.?ec*cr*em*2.4*(uStatic>.5?smoothstep(.42,.72,texture2D(uNoise,vec2(vP.x+vP.z,vP.y*.6)*.021).r)*1.8*smoothstep(16.,0.,vO.y):1.):(vC.b>vC.r?vec3(.35,1.1,1.5)*4.:vec3(4.5,1.05,.16)*1.8)*em;c+=e*uGlow*uEm;}
- if(uDis>0.)c+=vec3(5.,1.2,.2)*smoothstep(.09,0.,dn-uDis*.9-.05)*step(.02,uDis);
+ if(uDis>0.)c+=uDisC*smoothstep(.09,0.,dn-uDis*.9-.05)*step(.02,uDis);
  c+=uHit*(.25+.75*pow(1.-max(dot(N,V),0.),2.));gl_FragColor=vec4(c,1.);}`;
-export function objMat(o = {}) { const m = new THREE.ShaderMaterial({ lights: true, vertexShader: VS, fragmentShader: FS, uniforms: litU({ uTS: { value: o.ts ?? 0 }, uGlow: { value: 1 }, uDis: { value: 0 }, uStatic: { value: o.static ? 1 : 0 }, uWetO: { value: 0 }, uHit: { value: V3() }, uEm: { value: V3(1, 1, 1) } }), side: o.double ? THREE.DoubleSide : THREE.FrontSide }); return m; }
+export function objMat(o = {}) { const m = new THREE.ShaderMaterial({ lights: true, vertexShader: VS, fragmentShader: FS, uniforms: litU({ uTS: { value: o.ts ?? 0 }, uGlow: { value: 1 }, uDis: { value: 0 }, uStatic: { value: o.static ? 1 : 0 }, uWetO: { value: 0 }, uHit: { value: V3() }, uEm: { value: V3(1, 1, 1) }, uDisC: { value: V3(5, 1.2, .2) } }), side: o.double ? THREE.DoubleSide : THREE.FrontSide }); return m; }
 const cache = {};
 export function model(name) {
   if (cache[name]) return cache[name]; const m = A.man.models[name], b = blob('m/' + name), n = m.nv, R = m.rec; const at = (c, i) => b[c * n + i]; const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Uint8Array(n * 4), mat = new Uint8Array(n * 4), e = m.ext;
